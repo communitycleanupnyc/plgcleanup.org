@@ -5,7 +5,7 @@ description: Earn verified community service hours at our Prospect Lefferts Gard
 
 # Community service hours in Brooklyn
 
-Need community service hours for school? Join one of our Prospect Lefferts Gardens cleanups in our Brooklyn neighborhood.
+Need community service hours for school? Join one of our Prospect Lefferts Gardens cleanups in our Brooklyn neighborhood. We have had several high schoolers and younger folks join us over the years :)
 
 ## How it works
 
@@ -19,6 +19,7 @@ Need community service hours for school? Join one of our Prospect Lefferts Garde
 ## Good to know
 
 - Students and other learners all welcome.
+- Anyone under 18 needs an adult to accompany them.
 - Bringing a class, team, or troop? [Email us](mailto:communitycleanupplg@gmail.com)
   ahead of time so we can plan to best accommodate you.
 
