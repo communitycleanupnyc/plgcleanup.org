@@ -71,6 +71,24 @@
       "startTime": "2pm",
       "endTime": "3pm",
       "corner": "New York Ave & Winthrop St"
+    },
+    {
+      "date": "2026-12-06",
+      "startTime": "2pm",
+      "endTime": "3pm",
+      "corner": "Nostrand Ave & Clarkson Ave"
+    },
+    {
+      "date": "2026-12-12",
+      "startTime": "11am",
+      "endTime": "12pm",
+      "corner": "Nostrand Ave & Clarkson Ave"
+    },
+    {
+      "date": "2026-12-20",
+      "startTime": "2pm",
+      "endTime": "3pm",
+      "corner": "New York Ave & Fenimore St"
     }
   ]
 }
