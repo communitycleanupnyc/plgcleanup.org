@@ -25,16 +25,18 @@ We are supported by [donations](/support), [partners](/partners), fellow [trash 
 
 Our board members who help organize our cleanups, partnerships, and work with the Department of Sanitation are:
 
+- Kristin - Pick-up Pioneer
 - Danielle - Social Media Manager
-- Jess - Scheduling & Social Events Coordinator 
-- Nic - Neighborhood Collaboration Coordinator 
-- Spencer - Mutual Aid Coordinator 
-- Riley - Member-at-Large
-- Albert - Merchandise and Supplies Coordinator 
-- Isaiah - Civic Engagement Coordinator 
-- Sarah U - DSNY liaison 
-- Megan - Flatbush cart coordinator
-- Spencer - Trash-a-Thon Coordinator 
-- Jaan - Digital Projects Technician
+- Michael and Adam - Scheduling Coordinators
+- Abby and Rose - Social Events Coordinators
+- Nic - Neighborhood Collaboration Coordinator
+- Spencer - Mutual Aid Coordinator
+- Albert - Merchandise and Supplies Coordinator
+- Isaiah - Civic Engagement Coordinator
+- Sarah U - DSNY Liaison
+- Isaiah - Discord Moderator
+- Spencer - Trash-a-Thon Coordinator
+- Jaan - Digital Projects Lead
+- Jess - Maple Street Community Garden Liaison
 
 We are always looking for more folks to join our team, and we need your help! Curious? Come to one of our cleanups and ask when the next board meeting is! :)
