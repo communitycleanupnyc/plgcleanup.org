@@ -5,7 +5,7 @@
 // The halves, their times, and the map shapes all come from
 // src/data/trashathon.ts; nothing here names a time of its own.
 import Base from "../../layouts/Base.astro";
-import { HALVES, slotValue } from "../../data/trashathon";
+import { DATE, HALVES, slotValue } from "../../data/trashathon";
 import halves from "../../data/trashathon-halves.json";
 import { SITE } from "../../site.config";
 
@@ -30,11 +30,12 @@ const shapes = {
   <div class="signup-page">
     <h1>Trashathon signup</h1>
     <p>
-      We're splitting Prospect Lefferts Gardens in two at Rutland Road. Pick a half and a time, and
-      we'll see you there.
+      On {DATE}, we're splitting Prospect Lefferts Gardens in two at Rutland Road. Pick a half and a
+      time, and we'll see you there.
     </p>
 
     <div
+      id="schedule"
       class="half-map"
       role="img"
       aria-label="Map of Prospect Lefferts Gardens divided at Rutland Road into a north half (10am and 11am) and a south half (1pm and 2pm)."
@@ -57,10 +58,12 @@ const shapes = {
           </label>)}
         </fieldset>)}
       </fieldset>
-      {/* A trap for spam bots, which fill in every field: people never see it. */}
-      <label hidden
-        >Leave this empty <input name="website" tabindex="-1" autocomplete="off"
-      /></label>
+      {/* A trap for spam bots, which fill in every field: people never see it.
+          `hidden` sits on a <div>, not the label, because the label rule below
+          sets `display: grid`, which beats `hidden` and showed the trap. */}
+      <div hidden>
+        <label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
       <button type="submit" class="cta-primary">Sign up</button>
     </form>
 

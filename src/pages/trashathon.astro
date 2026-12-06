@@ -7,6 +7,7 @@ import Button from "../components/Button.astro";
 import Carousel from "../components/Carousel.astro";
 import type { CarouselItem } from "../components/carousel.types";
 import { galleryOrder } from "../lib/gallery";
+import { DATE } from "../data/trashathon";
 
 // The homepage's gallery photos with just each person's name: no quote, and
 // no testimonial panel (no Body, and enablePopup is off below).
@@ -22,7 +23,7 @@ const items: CarouselItem[] = galleryOrder.map((entry) => ({
   title="Trashathon"
   description="Last year 100+ volunteers hauled 1,800+ pounds of trash out of Prospect Lefferts Gardens in a single day. Sign up for this year's Trashathon."
 >
-  <Hero title="Trashathon">
+  <Hero title="Trashathon" kicker={DATE}>
     <p>
       Last year we hauled 1,800+ pounds of trash in a single day with over 100 volunteers. We need
       your help in doing even better this year!
@@ -31,7 +32,7 @@ const items: CarouselItem[] = galleryOrder.map((entry) => ({
 
   <div class="cta-actions">
     <Button href="/trashathon/signup">Join us today</Button>
-    <Button href="/schedule" variant="secondary">View schedule</Button>
+    <Button href="/trashathon/signup#schedule" variant="secondary">View schedule</Button>
   </div>
 
   <Carousel

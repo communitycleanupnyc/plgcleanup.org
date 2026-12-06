@@ -10,6 +10,9 @@
 // data, not computed at build time; to move the line, redraw that file (any
 // GIS tool, or geojson.io) and keep each feature's "half" property.
 
+/** The day itself, as people read it. Shown on /trashathon, the form, and the thank-you page. */
+export const DATE = "Saturday, April 24, 2027";
+
 export const HALVES = [
   { id: "north", name: "North half", where: "north of Rutland Rd", times: ["10am", "11am"] },
   { id: "south", name: "South half", where: "south of Rutland Rd", times: ["1pm", "2pm"] },
