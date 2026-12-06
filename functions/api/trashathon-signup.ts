@@ -7,7 +7,7 @@
 // sheet (scripts/trashathon-sheet.gs), whose web-app URL lives in the Pages
 // project's settings as SHEET_URL, never in the repo: anyone holding it could
 // write to the sheet.
-import { SLOTS } from "../../src/data/trashathon";
+import { SLOTS, SPOTS_PER_SLOT } from "../../src/data/trashathon";
 
 interface Context {
   request: Request;
@@ -34,11 +34,15 @@ export const onRequestPost = async ({ request, env }: Context) => {
     const res = await fetch(env.SHEET_URL!, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(row),
+      body: JSON.stringify({ ...row, spots: SPOTS_PER_SLOT }),
     });
     // Apps Script answers 200 even when the script fails (with an HTML error
     // page), so only its own "ok" counts as saved.
-    if ((await res.text()).trim() !== "ok") throw new Error(`sheet answered ${res.status}`);
+    const answer = (await res.text()).trim();
+    if (answer === "full") {
+      return page(409, "Sorry, that time slot just filled up. Please go back and pick another.");
+    }
+    if (answer !== "ok") throw new Error(`sheet answered ${res.status}`);
   } catch (error) {
     console.error("[trashathon-signup]", error);
     return page(502, "Sorry, your signup didn't go through. Please try again in a minute.");

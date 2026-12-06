@@ -79,6 +79,22 @@ const shapes = {
 </Base>
 
 <script>
+  // Grey out the time slots that are already full (functions/api/trashathon-slots.ts).
+  // If this fails, every slot stays open, and the sheet still refuses a full one.
+  fetch("/api/trashathon-slots")
+    .then((res) => res.json())
+    .then(({ full }: { full: string[] }) => {
+      for (const input of document.querySelectorAll<HTMLInputElement>('input[name="slot"]')) {
+        if (!full.includes(input.value)) continue;
+        input.disabled = true;
+        input.checked = false;
+        input.nextElementSibling!.append(" (full)");
+      }
+    })
+    .catch(() => {});
+</script>
+
+<script>
   import * as maplibregl from "maplibre-gl";
   import "maplibre-gl/dist/maplibre-gl.css";
   // Same worker wiring as ClubMap.astro — drop it and the map draws nothing.
@@ -222,6 +238,13 @@ const shapes = {
   .slot span {
     text-decoration: underline 1px var(--half);
     text-underline-offset: 0.3em;
+  }
+  .slot:has(input:disabled) {
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+  .slot input:disabled + span {
+    text-decoration: line-through;
   }
   .slot input:checked + span {
     text-decoration-thickness: 3px;

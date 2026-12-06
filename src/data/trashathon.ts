@@ -21,4 +21,11 @@ export const HALVES = [
 /** The value a radio button submits, e.g. "North half, 10am" — readable as-is in the sheet. */
 export const slotValue = (half: (typeof HALVES)[number], time: string) => `${half.name}, ${time}`;
 
+/**
+ * How many people each time slot takes. Once the sheet holds this many rows
+ * for a slot, the form shows it as full and the sheet refuses more. Deleting
+ * a row in the sheet frees its spot again.
+ */
+export const SPOTS_PER_SLOT = 2;
+
 export const SLOTS: string[] = HALVES.flatMap((half) => half.times.map((t) => slotValue(half, t)));
