@@ -33,7 +33,7 @@ Our board members who help organize our cleanups, partnerships, and work with th
 - Spencer - Mutual Aid Coordinator
 - Albert - Merchandise and Supplies Coordinator
 - Isaiah - Civic Engagement Coordinator
-- Sarah U - DSNY Liaison
+- Sarah - DSNY Liaison
 - Isaiah - Discord Moderator
 - Spencer - Trash-a-Thon Coordinator
 - Jaan - Digital Projects Lead
