@@ -219,12 +219,12 @@ const placeholders = await Promise.all(items.map((item) => lqip(item.img)));
             <div class="card__caption">
               <div class="card__caption-text">
                 <p class="card__name">{item.title}</p>
-                <p class="card__quote">
+                {item.caption && <p class="card__quote">
                   “{item.caption}
                   {enablePopup && Body && <span class="card__quote-more"> […]</span>}”
                   {/*<!-- {enablePopup && Body && <span class="card__quote-more"></span>} -->*/}
                   {/*<!-- {enablePopup && Body} -->*/}
-                </p>
+                </p>}
               </div>
               {enablePopup && Body && <button
                 class="card__toggle"

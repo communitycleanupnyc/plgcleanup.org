@@ -45,6 +45,18 @@ const PAIRS = [
     min: 4.5,
     what: "Accent as foreground: .cta-secondary's label and outline, icons, indicators",
   },
+  {
+    fg: "--half-north",
+    bg: "--bg",
+    min: 3,
+    what: "Trashathon north half: map fill, slot underline",
+  },
+  {
+    fg: "--half-south",
+    bg: "--bg",
+    min: 3,
+    what: "Trashathon south half: map fill, slot underline",
+  },
   { fg: "--focus-ring-color", bg: "--bg", min: 3, what: "Keyboard focus ring (WCAG 2.4.13)" },
   { fg: "--focus-ring-color", bg: "--surface", min: 3, what: "Focus ring over a raised surface" },
 ];

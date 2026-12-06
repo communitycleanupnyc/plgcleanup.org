@@ -17,7 +17,7 @@ export async function getStaticPaths() {
   // /join page wondering what they did wrong. Name the collision instead.
   // (Declared in here, not at module scope: Astro hoists getStaticPaths out of
   // the component, so it cannot see the frontmatter's other declarations.)
-  const RESERVED_SLUGS = ["index", "join", "schedule", "404"];
+  const RESERVED_SLUGS = ["index", "join", "schedule", "trashathon", "404"];
   const pages = await getCollection("pages");
   for (const page of pages) {
     if (RESERVED_SLUGS.includes(page.id)) {

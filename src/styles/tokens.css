@@ -25,6 +25,12 @@
   --accent: #63eea4;
   --select: #eeb408;
   --btn-light: var(--text);
+  /* The two halves of the Trashathon signup (/trashathon/signup): the map's
+     fills and the underline under each time slot. Muted on purpose — they tell
+     the halves apart, they are not a second brand colour. Non-text only, so
+     gated at 3:1 on --bg. */
+  --half-north: #d9b38c;
+  --half-south: #b9a6e0;
 
   /* Keyboard focus ring. Drawn by the global :focus-visible rule in base.css.
      Must clear 3:1 against --bg (WCAG 1.4.11 / 2.4.13) — a focus indicator that

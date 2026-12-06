@@ -12,8 +12,8 @@ export interface CarouselItem {
   alt: string;
   /** Shown under the photo, and used to build the panel's accessible names. */
   title: string;
-  /** The short line under the title. */
-  caption: string;
+  /** The short quoted line under the title. Omit to show the title alone. */
+  caption?: string;
   /** Rendered Markdown body — the reveal panel. Omit for a plain image slide. */
   Body?: AstroComponentFactory;
   /** CSS object-position for a cropped photo, e.g. "50% 30%". */

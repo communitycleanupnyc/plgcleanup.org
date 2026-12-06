@@ -58,7 +58,7 @@ const CFG = {
     "Bytespider",
   ],
   thinWords: 120, // WARN below this visible word count
-  thinAllow: ["404.html"], // pages allowed to be thin
+  thinAllow: ["404.html", "trashathon/thanks.html"], // pages allowed to be thin
   imgBudgetBytes: 1.5 * 1024 * 1024, // per-page local image weight. WARN.
   titleLen: [15, 70],
   descLen: [50, 165],

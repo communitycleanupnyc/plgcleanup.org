@@ -82,7 +82,7 @@ Things that will silently break if you don't know them:
   container silently breaks the scroll behaviour and the focus containment.
 - **Filenames are URLs.** Every `src/content/pages/*.md` auto-routes via
   `src/pages/[slug].astro` (`faq.md` → `/faq`). `index`, `join`, `schedule`, and
-  `404` are reserved — those pages render data, so they have their own files, and
+  `404` (and `trashathon`) are reserved — those pages render data, so they have their own files, and
   `[slug].astro` throws a friendly error if a content file claims one.
 - **The site picks the next cleanup; a human only ever adds dates.**
   `src/data/schedule.json` holds a `cleanups` list, and `src/data/schedule.ts`

@@ -52,6 +52,7 @@ export const SITE = {
     header: [
       { label: "About", href: "/about" },
       { label: "FAQ", href: "/faq" },
+      { label: "Trashathon", href: "/trashathon" },
     ] as SiteLink[],
     /** The single emphasized header link, rendered as a button. Set to null to omit. */
     headerCta: { label: "Join", href: "/join" } as SiteLink | null,
@@ -60,6 +61,7 @@ export const SITE = {
     mobile: [
       { label: "About", href: "/about" },
       { label: "FAQ", href: "/faq" },
+      { label: "Trashathon", href: "/trashathon" },
     ] as SiteLink[],
     /** The mobile menu's two call-to-action buttons. First is primary. */
     mobileCtas: [

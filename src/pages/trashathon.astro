@@ -1,0 +1,45 @@
+---
+// /trashathon — the landing page for the yearly one-day cleanup. Signing up
+// happens on /trashathon/signup.
+import Base from "../layouts/Base.astro";
+import Hero from "../components/Hero.astro";
+import Button from "../components/Button.astro";
+import Carousel from "../components/Carousel.astro";
+import type { CarouselItem } from "../components/carousel.types";
+import { galleryOrder } from "../lib/gallery";
+
+// The homepage's gallery photos with just each person's name: no quote, and
+// no testimonial panel (no Body, and enablePopup is off below).
+const items: CarouselItem[] = galleryOrder.map((entry) => ({
+  img: entry.data.image,
+  alt: entry.data.alt,
+  title: entry.data.title,
+  focusPosition: entry.data.focusPosition,
+}));
+---
+
+<Base
+  title="Trashathon"
+  description="Last year 100+ volunteers hauled 1,800+ pounds of trash out of Prospect Lefferts Gardens in a single day. Sign up for this year's Trashathon."
+>
+  <Hero title="Trashathon">
+    <p>
+      Last year we hauled 1,800+ pounds of trash in a single day with over 100 volunteers. We need
+      your help in doing even better this year!
+    </p>
+  </Hero>
+
+  <div class="cta-actions">
+    <Button href="/trashathon/signup">Join us today</Button>
+    <Button href="/schedule" variant="secondary">View schedule</Button>
+  </div>
+
+  <Carousel
+    items={items}
+    variant="natural"
+    grayscale
+    enablePopup={false}
+    heading="Photos from last year"
+    labels={{ next: "Next photo", prev: "Previous photo" }}
+  />
+</Base>
