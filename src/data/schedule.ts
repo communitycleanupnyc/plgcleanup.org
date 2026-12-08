@@ -271,8 +271,11 @@ function parseTime(value: string, field: string) {
   return { hour, minute };
 }
 
-/** Turn a New York wall-clock date + time into a real instant, DST and all. */
-function easternDate(dateStr: string, timeStr: string, field: string) {
+/**
+ * Turn a New York wall-clock date + time into a real instant, DST and all.
+ * Exported for the Trashathon's calendar entries (src/lib/trashathon-calendar.ts).
+ */
+export function easternDate(dateStr: string, timeStr: string, field: string) {
   const { year, month, day } = parseDate(dateStr);
   const { hour, minute } = parseTime(timeStr, field);
   // Guess the instant as if the wall time were UTC, then correct by New York's

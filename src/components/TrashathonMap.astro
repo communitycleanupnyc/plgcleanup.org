@@ -1,0 +1,358 @@
+---
+// The Trashathon map: Prospect Lefferts Gardens in its two halves, with a dot
+// on every meeting corner (src/data/trashathon.ts).
+//
+//   <TrashathonMap mode="pick" />  — /trashathon/signup. Clicking a dot ticks
+//                                    that corner's radio button in the form,
+//                                    and ticking a radio rings its dot. Full
+//                                    corners turn grey and can't be picked.
+//   <TrashathonMap mode="show" />  — /trashathon/thank-you. Shows only the
+//                                    corner in the address (?slot=…), close up.
+//
+// The radio buttons stay the real control: the map is a second way to reach
+// them, never the only one.
+import { HALVES, slotValue, timeRange } from "../data/trashathon";
+import routes from "../data/trashathon-routes.json";
+import { SITE } from "../site.config";
+
+interface Props {
+  mode: "pick" | "show";
+}
+const { mode } = Astro.props;
+
+// "Nostrand Ave & Maple St" → "Nostrand & Maple": the dots' labels are short.
+const short = (corner: string) => corner.replace(/ (Ave|Blvd|St|Rd)\b/g, "");
+
+// The halves' shapes, a point for each half's name (a shape's own label is
+// placed tile by tile, so it repeats or vanishes as the map zooms), and a
+// point for every corner.
+const shapes = {
+  type: "FeatureCollection",
+  features: [
+    ...routes.features.map((f) => ({ ...f, properties: { ...f.properties, kind: "route" } })),
+    ...HALVES.map((half) => ({
+      type: "Feature",
+      geometry: { type: "Point", coordinates: half.labelAt },
+      properties: { half: half.id, label: half.name, kind: "name" },
+    })),
+    ...HALVES.flatMap((half) =>
+      half.shifts.map((shift) => ({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: shift.at },
+        properties: {
+          half: half.id,
+          kind: "corner",
+          slot: slotValue(half, shift),
+          label: `${short(shift.corner)}\n${timeRange(shift.time)}`,
+          corner: shift.corner,
+          time: timeRange(shift.time),
+        },
+      })),
+    ),
+  ],
+};
+---
+
+<figure>
+  <div
+    class="trashathon-map"
+    role="region"
+    aria-label="Map of North PLG and South PLG and their meeting corners"
+    data-mode={mode}
+    data-key={SITE.protomapsKey}
+    data-shapes={JSON.stringify(shapes)}
+  ></div>
+  <figcaption>
+    Two carts start at opposite ends of the neighborhood and meet in the middle.
+  </figcaption>
+</figure>
+
+<script>
+  import * as maplibregl from "maplibre-gl";
+  import "maplibre-gl/dist/maplibre-gl.css";
+  // Same worker wiring as ClubMap.astro — drop it and the map draws nothing.
+  import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+  maplibregl.setWorkerUrl(workerUrl);
+
+  type Expr = maplibregl.ExpressionSpecification;
+
+  const el = document.querySelector<HTMLElement>(".trashathon-map");
+  if (el) {
+    const css = getComputedStyle(document.documentElement);
+    const color = (name: string) => css.getPropertyValue(name).trim();
+    const shapes = JSON.parse(el.dataset.shapes!);
+    const pick = el.dataset.mode === "pick";
+    const radios = [...document.querySelectorAll<HTMLInputElement>('input[name="slot"]')];
+    const slots: string[] = shapes.features
+      .filter((f: any) => f.properties.kind === "corner")
+      .map((f: any) => f.properties.slot);
+
+    // On the thank-you page, the one corner in the address (if it is a real one).
+    const confirmed = new URLSearchParams(location.search).get("slot");
+    const focus = !pick && confirmed && slots.includes(confirmed) ? confirmed : null;
+
+    const bounds = new maplibregl.LngLatBounds();
+    // The view that fits both routes.
+    for (const f of shapes.features)
+      if (f.properties.kind === "route") for (const p of f.geometry.coordinates) bounds.extend(p);
+    const point = focus && shapes.features.find((f: any) => f.properties.slot === focus);
+
+    const map = new maplibregl.Map({
+      container: el,
+      style: `https://api.protomaps.com/styles/v5/black/en.json?key=${el.dataset.key}`,
+      ...(point
+        ? { center: point.geometry.coordinates, zoom: 15.5 }
+        : { bounds, fitBoundsOptions: { padding: 30 } }),
+      // The OpenStreetMap + Protomaps credit its licence requires, behind the
+      // small ⓘ button in the map's corner (MapLibre's compact credits). Also
+      // listed in the README ("Map credits").
+      attributionControl: { compact: true },
+      // One finger or a plain scroll wheel scrolls the page; two fingers or
+      // ctrl+scroll move the map, as on the trash-club map (ClubMap.astro).
+      cooperativeGestures: true,
+    });
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+
+    // Every label in the body font, as on the trash-club map (ClubMap.astro).
+    const BODY_FONT = "/fonts/Inter.woff2";
+    map.once("style.load", () =>
+      map.setFontFaces({
+        "Noto Sans Regular": BODY_FONT,
+        "Noto Sans Medium": BODY_FONT,
+        "Noto Sans Italic": BODY_FONT,
+      }),
+    );
+
+    map.on("load", () => {
+      // The ⓘ credits start closed; MapLibre opens them on first load.
+      el.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+
+      map.addSource("trashathon", { type: "geojson", data: shapes });
+      const half: Expr = [
+        "match",
+        ["get", "half"],
+        "north",
+        color("--half-north"),
+        color("--half-south"),
+      ];
+      // The thank-you page draws its one corner; the signup page draws them all.
+      const isCorner: Expr = focus
+        ? ["==", ["get", "slot"], focus]
+        : ["==", ["get", "kind"], "corner"];
+
+      // Each half's cart route, with arrows along it pointing the way it runs.
+      // Dimmed, so the corners' dots (the things to pick) stand out against it.
+      const isRoute: Expr = ["==", ["get", "kind"], "route"];
+      map.addLayer({
+        id: "routes",
+        type: "line",
+        source: "trashathon",
+        filter: isRoute,
+        layout: { "line-join": "round", "line-cap": "round" },
+        paint: { "line-color": half, "line-width": 2, "line-opacity": 0.45 },
+      });
+      map.addLayer({
+        id: "routes-arrows",
+        type: "symbol",
+        source: "trashathon",
+        filter: isRoute,
+        layout: {
+          "symbol-placement": "line",
+          "symbol-spacing": 70,
+          "text-field": "→",
+          "text-font": ["Noto Sans Medium"],
+          "text-size": 16,
+          // Follow the line's own direction, even when that reads upside down.
+          "text-keep-upright": false,
+        },
+        paint: {
+          "text-color": half,
+          "text-opacity": 0.6,
+          "text-halo-color": "#000",
+          "text-halo-width": 1.5,
+        },
+      });
+      // The picked corner is drawn like a ticked radio button, as in the list:
+      // a ring in its half's colour (this layer, under the dot), a dark gap
+      // (its fill), and a solid dot in the middle ("picked-dot", on top).
+      map.addLayer({
+        id: "picked",
+        type: "circle",
+        source: "trashathon",
+        filter: focus ? isCorner : ["==", ["get", "slot"], ""],
+        paint: {
+          "circle-radius": 14,
+          "circle-color": "#000",
+          "circle-stroke-width": 3,
+          "circle-stroke-color": half,
+        },
+      });
+      map.addLayer({
+        id: "corners",
+        type: "circle",
+        source: "trashathon",
+        filter: isCorner,
+        paint: {
+          "circle-radius": 7,
+          "circle-color": half,
+          "circle-stroke-color": "#000",
+          "circle-stroke-width": 1,
+        },
+      });
+      // The picked corner's own dot, drawn again on top so it can grow.
+      map.addLayer({
+        id: "picked-dot",
+        type: "circle",
+        source: "trashathon",
+        filter: focus ? isCorner : ["==", ["get", "slot"], ""],
+        paint: { "circle-radius": 8, "circle-color": half },
+      });
+      const labels = (id: string, filter: Expr, size: number, anchors: Expr, always = false) =>
+        map.addLayer({
+          id,
+          type: "symbol",
+          source: "trashathon",
+          filter,
+          layout: {
+            "text-field": ["get", "label"],
+            "text-font": ["Noto Sans Medium"],
+            "text-size": size,
+            "text-variable-anchor-offset": anchors,
+            // `always`: drawn whatever it overlaps, and everything else steers clear.
+            "text-allow-overlap": always,
+          },
+          paint: {
+            "text-color": color("--text"),
+            "text-halo-color": "#000",
+            "text-halo-width": 1.2,
+          },
+        });
+      // Beside its dot, on whichever side has room.
+      labels("corners-label", isCorner, 12, [
+        "literal",
+        ["left", [1, 0], "right", [-1, 0], "top", [0, 1], "bottom", [0, -1]],
+      ]);
+      // The halves' names always show; the corner labels, which can sit on any
+      // side of their dot, make room for them.
+      labels(
+        "halves-label",
+        ["==", ["get", "kind"], "name"],
+        15,
+        ["literal", ["center", [0, 0]]],
+        true,
+      );
+
+      // Hovering a corner names it in full, with its start time: one tooltip,
+      // faded in and out by class like the trash-club map's (ClubMap.astro).
+      // No fixed `anchor`: MapLibre opens it on whichever side of the dot keeps
+      // it inside the map, so a corner by the edge still shows its tooltip.
+      const tip = new maplibregl.Popup({
+        className: "trashathon-map__tip",
+        closeButton: false,
+        closeOnClick: false,
+        offset: 12,
+        maxWidth: "none",
+      });
+      map.on("mousemove", "corners", (e) => {
+        const { corner, time, slot } = e.features![0].properties;
+        const full = radios.find((r) => r.value === slot)?.disabled;
+        const box = document.createElement("div");
+        box.append(Object.assign(document.createElement("strong"), { textContent: corner }));
+        box.append(document.createElement("br"), `${time}${full ? " (full)" : ""}`);
+        tip.setLngLat(e.lngLat).setDOMContent(box);
+        if (!tip.isOpen()) tip.addTo(map);
+        tip.addClassName("is-shown");
+      });
+      map.on("mouseleave", "corners", () => tip.removeClassName("is-shown"));
+
+      if (!pick) return;
+
+      // Keep the map in step with the radio buttons: the ticked one is ringed,
+      // and a full one (greyed out by the signup page) is grey here too.
+      // Picking a corner eases its dot a little larger and its ring in, on the
+      // site's hover timing (--dur-fast); readers who ask for less motion get
+      // the end state at once. A hand-run animation, because MapLibre only
+      // animates paint values that don't depend on the feature.
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const duration = parseFloat(color("--dur-fast")) * 1.5;
+      let frame = 0;
+      const grow = () => {
+        cancelAnimationFrame(frame);
+        const start = performance.now();
+        const step = (now: number) => {
+          const t = reduced ? 1 : Math.min(1, (now - start) / duration);
+          const e = 1 - (1 - t) ** 3; // ease out
+          map.setPaintProperty("picked-dot", "circle-radius", 7 + 1 * e);
+          map.setPaintProperty("picked", "circle-radius", 7 + 7 * e);
+          map.setPaintProperty("picked", "circle-stroke-opacity", e);
+          map.setPaintProperty("picked", "circle-opacity", e);
+          if (t < 1) frame = requestAnimationFrame(step);
+        };
+        frame = requestAnimationFrame(step);
+      };
+
+      let shown = "";
+      const sync = () => {
+        const ticked = radios.find((r) => r.checked)?.value ?? "";
+        const full = radios.filter((r) => r.disabled).map((r) => r.value);
+        for (const id of ["picked", "picked-dot"])
+          map.setFilter(id, ["==", ["get", "slot"], ticked]);
+        if (ticked && ticked !== shown) grow();
+        shown = ticked;
+        map.setPaintProperty("corners", "circle-color", [
+          "case",
+          ["in", ["get", "slot"], ["literal", full]],
+          "#777",
+          half,
+        ]);
+      };
+      for (const r of radios) r.addEventListener("change", sync);
+      document.addEventListener("trashathon:full", sync);
+      sync();
+
+      // Clicking a dot ticks its radio button.
+      map.on("click", "corners", (e) => {
+        const slot = e.features?.[0]?.properties.slot;
+        const radio = radios.find((r) => r.value === slot);
+        if (!radio || radio.disabled) return;
+        radio.checked = true;
+        radio.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      map.on("mouseenter", "corners", () => (map.getCanvas().style.cursor = "pointer"));
+      map.on("mouseleave", "corners", () => (map.getCanvas().style.cursor = ""));
+    });
+  }
+</script>
+
+<style>
+  figcaption {
+    margin-top: 0.5rem;
+    color: var(--text-muted);
+  }
+  .trashathon-map {
+    height: clamp(280px, 50vh, 460px);
+    margin-top: 1.5rem;
+  }
+  /* The tooltip. MapLibre builds it outside this component's markup, so
+     these reach it with :global() — the same look as the trash-club map's. */
+  .trashathon-map :global(.trashathon-map__tip) {
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out);
+    pointer-events: none;
+  }
+  .trashathon-map :global(.trashathon-map__tip.is-shown) {
+    opacity: 1;
+  }
+  .trashathon-map :global(.trashathon-map__tip .maplibregl-popup-content) {
+    padding: 0.4rem 0.65rem;
+    border-radius: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9rem;
+    line-height: 1.35;
+  }
+  .trashathon-map :global(.trashathon-map__tip .maplibregl-popup-tip) {
+    border-top-color: var(--bg);
+  }
+</style>

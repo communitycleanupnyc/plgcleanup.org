@@ -1,60 +1,48 @@
 ---
 // /trashathon/signup — the form. It is plain HTML that posts to the
 // Cloudflare function in functions/api/trashathon-signup.ts, which adds a row
-// to the team's Google Sheet and sends the browser on to /trashathon/thanks.
-// The halves, their times, and the map shapes all come from
-// src/data/trashathon.ts; nothing here names a time of its own.
+// to the team's Google Sheet and sends the browser on to /trashathon/thank-you.
+// The halves, their corners and times come from src/data/trashathon.ts;
+// nothing here names a corner or a time of its own.
 import Base from "../../layouts/Base.astro";
-import { DATE, HALVES, slotValue } from "../../data/trashathon";
-import halves from "../../data/trashathon-halves.json";
-import { SITE } from "../../site.config";
+import TrashathonMap from "../../components/TrashathonMap.astro";
+import { DATE, HALVES, hourOf, slotValue, timeRange } from "../../data/trashathon";
 
-// Each shape gets its half's name and times as its map label.
-const shapes = {
-  ...halves,
-  features: halves.features.map((f) => {
-    const half = HALVES.find((h) => h.id === f.properties.half)!;
-    return {
-      ...f,
-      properties: { ...f.properties, label: `${half.name}\n${half.times.join(" · ")}` },
-    };
-  }),
-};
+// Every shift, grouped by its hour ("9am–10am", then "11am–12pm", …), North
+// PLG's corner before South PLG's: a volunteer picks a time, then a corner.
+const shifts = HALVES.flatMap((half) => half.shifts.map((shift) => ({ half, shift })));
+const groups = [...new Set(shifts.map(({ shift }) => shift.time))]
+  .sort((a, b) => hourOf(a) - hourOf(b))
+  .map((time) => ({
+    label: timeRange(time),
+    shifts: shifts.filter(({ shift }) => shift.time === time),
+  }));
 ---
 
 <Base
-  title="Trashathon signup"
-  description="Sign up for the Trashathon in Prospect Lefferts Gardens: pick the half of the neighborhood and the time slot you'd like to clean."
+  title="PLG Trashathon Signup"
+  description="Sign up for the Trashathon in Prospect Lefferts Gardens: pick a time and the street corner where you'd like to clean."
   navMode="static"
 >
   <div class="signup-page">
-    <h1>Trashathon signup</h1>
+    <h1>PLG Trashathon Signup</h1>
     <p>
-      On {DATE}, we're splitting Prospect Lefferts Gardens in two at Rutland Road. Pick a half and a
-      time, and we'll see you there.
+      On {DATE}, we're cleaning Prospect Lefferts Gardens in two halves. Pick a time to volunteer
+      for your shift, and we'll see you there!
     </p>
-
-    <div
-      id="schedule"
-      class="half-map"
-      role="img"
-      aria-label="Map of Prospect Lefferts Gardens divided at Rutland Road into a north half (10am and 11am) and a south half (1pm and 2pm)."
-      data-key={SITE.protomapsKey}
-      data-shapes={JSON.stringify(shapes)}
-    ></div>
 
     <form method="post" action="/api/trashathon-signup">
       <label>Name <input name="name" autocomplete="name" required maxlength="100" /></label>
       <label
         >Email <input type="email" name="email" autocomplete="email" required maxlength="200"
       /></label>
-      <fieldset>
-        <legend>Time slot</legend>
-        {HALVES.map((half) => <fieldset class:list={["half", `half--${half.id}`]}>
-          <legend>{half.name} ({half.where})</legend>
-          {half.times.map((time) => <label class="slot">
-            <input type="radio" name="slot" value={slotValue(half, time)} required />
-            <span>{time}</span>
+      <fieldset id="schedule">
+        <legend>Select your volunteering shift</legend>
+        {groups.map((group) => <fieldset class="time">
+          <legend>{group.label}</legend>
+          {group.shifts.map(({ half, shift }) => <label class:list={["slot", `half--${half.id}`]}>
+            <input type="radio" name="slot" value={slotValue(half, shift)} required />
+            <span>{shift.corner}</span>
           </label>)}
         </fieldset>)}
       </fieldset>
@@ -64,17 +52,9 @@ const shapes = {
       <div hidden>
         <label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label>
       </div>
+      <TrashathonMap mode="pick" />
       <button type="submit" class="cta-primary">Sign up</button>
     </form>
-
-    <p class="credit">
-      Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, drawn
-      with <a href="https://protomaps.com">Protomaps</a>. Neighborhood boundary from
-      <a href="https://github.com/chriswhong/nyc-neighborhood-boundaries"
-        >NYC Neighborhood Boundaries</a
-      >
-      by Chris Whong, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
-    </p>
   </div>
 </Base>
 
@@ -90,79 +70,10 @@ const shapes = {
         input.checked = false;
         input.nextElementSibling!.append(" (full)");
       }
+      // The map (TrashathonMap.astro) greys these corners out too.
+      document.dispatchEvent(new Event("trashathon:full"));
     })
     .catch(() => {});
-</script>
-
-<script>
-  import * as maplibregl from "maplibre-gl";
-  import "maplibre-gl/dist/maplibre-gl.css";
-  // Same worker wiring as ClubMap.astro — drop it and the map draws nothing.
-  import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
-  maplibregl.setWorkerUrl(workerUrl);
-
-  const el = document.querySelector<HTMLElement>(".half-map");
-  if (el) {
-    const css = getComputedStyle(document.documentElement);
-    const color = (name: string) => css.getPropertyValue(name).trim();
-    const shapes = JSON.parse(el.dataset.shapes!);
-    const bounds = new maplibregl.LngLatBounds();
-    for (const f of shapes.features) for (const p of f.geometry.coordinates[0]) bounds.extend(p);
-
-    // A still picture of the two halves: nothing to pan, so nothing to catch
-    // the page's scroll on a phone.
-    const map = new maplibregl.Map({
-      container: el,
-      style: `https://api.protomaps.com/styles/v5/black/en.json?key=${el.dataset.key}`,
-      bounds,
-      fitBoundsOptions: { padding: 30 },
-      interactive: false,
-      // Credited in text under the form instead (OpenStreetMap + CC BY-SA).
-      attributionControl: false,
-    });
-    // Every label in the body font, as on the trash-club map (ClubMap.astro).
-    const BODY_FONT = "/fonts/Inter.woff2";
-    map.once("style.load", () =>
-      map.setFontFaces({
-        "Noto Sans Regular": BODY_FONT,
-        "Noto Sans Medium": BODY_FONT,
-        "Noto Sans Italic": BODY_FONT,
-      }),
-    );
-    map.on("load", () => {
-      map.addSource("halves", { type: "geojson", data: shapes });
-      const fill = [
-        "match",
-        ["get", "half"],
-        "north",
-        color("--half-north"),
-        color("--half-south"),
-      ];
-      map.addLayer({
-        id: "halves",
-        type: "fill",
-        source: "halves",
-        paint: { "fill-color": fill as maplibregl.ExpressionSpecification, "fill-opacity": 0.35 },
-      });
-      map.addLayer({
-        id: "halves-line",
-        type: "line",
-        source: "halves",
-        paint: { "line-color": fill as maplibregl.ExpressionSpecification, "line-width": 1.5 },
-      });
-      map.addLayer({
-        id: "halves-label",
-        type: "symbol",
-        source: "halves",
-        layout: {
-          "text-field": ["get", "label"],
-          "text-font": ["Noto Sans Medium"],
-          "text-size": 14,
-        },
-        paint: { "text-color": color("--text"), "text-halo-color": "#000", "text-halo-width": 1.2 },
-      });
-    });
-  }
 </script>
 
 <style>
@@ -175,9 +86,8 @@ const shapes = {
   .signup-page h1 {
     margin-bottom: 1.25rem;
   }
-  .half-map {
-    height: clamp(280px, 50vh, 460px);
-    margin-block: 1.5rem;
+  .signup-page h1 + p {
+    margin-bottom: 1.5rem;
   }
 
   form {
@@ -185,12 +95,19 @@ const shapes = {
     gap: 1.25rem;
     font-size: var(--fs-md);
   }
+  /* The three field headings (Name, Email, the shift question) sit a step
+     above the form's text. The inputs reset to the form's size below. */
+  label:not(.slot),
+  form > fieldset > legend {
+    font-size: 1.3rem;
+  }
   label:not(.slot) {
     display: grid;
     gap: 0.35rem;
   }
   input:not([type="radio"]) {
     font: inherit;
+    font-size: var(--fs-md);
     color: inherit;
     background: transparent;
     border: 1px solid var(--line);
@@ -204,27 +121,18 @@ const shapes = {
   legend {
     margin-bottom: 0.5rem;
   }
-  .half {
-    display: flex;
-    gap: 1.5rem;
+  .time {
+    gap: 0.6rem;
   }
 
-  /* Each half's colour, matching its shape on the map: a square beside its
-     name, the radio's own fill, and the underline under each time — which
-     thickens once that time is picked. */
+  /* Each corner wears its half's colour, matching its dot and shape on the
+     map: the radio's own fill, and the underline under its name, which
+     thickens once it is picked. */
   .half--north {
     --half: var(--half-north);
   }
   .half--south {
     --half: var(--half-south);
-  }
-  .half legend::before {
-    content: "";
-    display: inline-block;
-    width: 0.6em;
-    height: 0.6em;
-    margin-right: 0.5em;
-    background: var(--half);
   }
   .slot {
     display: inline-flex;
@@ -254,10 +162,5 @@ const shapes = {
     width: 100%;
     border: 0;
     cursor: pointer;
-  }
-  .credit {
-    margin-top: var(--space-gap);
-    font-size: var(--fs-sm);
-    color: var(--text-muted);
   }
 </style>

@@ -14,3 +14,8 @@
 # header values, which would produce a nonsense type.
 /cleanups.ics
   Content-Type: text/calendar; charset=utf-8
+
+# One calendar event per Trashathon shift (src/pages/trashathon/calendar/[slot].ics.ts),
+# for the same reason as the feed above.
+/trashathon/calendar/*
+  Content-Type: text/calendar; charset=utf-8

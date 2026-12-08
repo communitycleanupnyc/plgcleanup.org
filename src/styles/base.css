@@ -20,6 +20,11 @@ html {
      do (public/favicon.svg), because they are drawn on the browser's surface
      rather than ours. */
   color-scheme: dark;
+  /* A link to a section (/terms#volunteers-under-18, or any heading's #)
+     scrolls that heading to the top of the window, where the fixed header
+     would cover it. This stops the jump a header's height (plus a little air)
+     short. */
+  scroll-padding-top: calc(var(--nav-h) + 1rem);
 }
 
 ::selection {

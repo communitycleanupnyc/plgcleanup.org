@@ -101,7 +101,7 @@ const PRODID = `-//${SITE.name}//plgcleanup.org calendar feed//EN`;
  * googleCalendarUrl() in src/data/schedule.ts, deliberately, so the feed and
  * the one-shot link can never disagree about what a timestamp looks like.
  */
-const stamp = (iso: string) => iso.replace(/[-:]|\.\d{3}/g, "");
+export const stamp = (iso: string) => iso.replace(/[-:]|\.\d{3}/g, "");
 
 /**
  * Escape one TEXT value (RFC 5545 §3.3.11). Exactly four characters are
@@ -174,7 +174,7 @@ function fold(line: string) {
 }
 
 /** One property whose value is TEXT (SUMMARY, LOCATION, DESCRIPTION, NAME…). */
-const text = (name: string, value: string) => fold(`${name}:${esc(value)}`);
+export const text = (name: string, value: string) => fold(`${name}:${esc(value)}`);
 
 /**
  * One property whose value is NOT text — a URI, a timestamp, a duration, an
@@ -182,7 +182,7 @@ const text = (name: string, value: string) => fold(`${name}:${esc(value)}`);
  * running one through esc() would turn every comma and semicolon in its query
  * string into a backslash pair that no client unescapes.
  */
-const prop = (name: string, value: string) => fold(`${name}:${value}`);
+export const prop = (name: string, value: string) => fold(`${name}:${value}`);
 
 /**
  * The identity of one cleanup, forever: its start instant, at this domain —

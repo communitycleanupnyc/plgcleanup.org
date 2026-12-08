@@ -371,6 +371,23 @@ Two more things worth knowing before you promise anyone anything:
 
 ---
 
+### Map credits
+
+The two maps on this site use other people's data, and their licences require
+credit wherever the map is shown:
+
+- Map © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors,
+  drawn with [Protomaps](https://protomaps.com).
+- Neighborhood boundaries from
+  [NYC Neighborhood Boundaries](https://github.com/chriswhong/nyc-neighborhood-boundaries)
+  by Chris Whong, derived from Zillow's neighborhood boundaries, licensed under
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+The trash-club map credits both in the "Attribution" section of
+`src/content/pages/new-york-trash-clubs.md`. The Trashathon map
+(`src/components/TrashathonMap.astro`) uses only OpenStreetMap, credited behind
+the small ⓘ button in its corner. Keep the credits if either map moves.
+
 ## Reusing this as a template
 
 The presentation layer is deliberately separable from this particular

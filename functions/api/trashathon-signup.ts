@@ -7,7 +7,7 @@
 // sheet (scripts/trashathon-sheet.gs), whose web-app URL lives in the Pages
 // project's settings as SHEET_URL, never in the repo: anyone holding it could
 // write to the sheet.
-import { SLOTS, SPOTS_PER_SLOT } from "../../src/data/trashathon";
+import { DATE, SLOTS, SPOTS_PER_SLOT } from "../../src/data/trashathon";
 
 interface Context {
   request: Request;
@@ -23,9 +23,9 @@ export const onRequestPost = async ({ request, env }: Context) => {
   const goTo = (path: string) => Response.redirect(new URL(path, request.url).toString(), 303);
 
   // Only a bot fills in the hidden field. Tell it "thanks" and drop the row.
-  if (field("website", 1)) return goTo("/trashathon/thanks");
+  if (field("website", 1)) return goTo("/trashathon/thank-you");
 
-  const row = { name: field("name", 100), email: field("email", 200), slot: field("slot", 50) };
+  const row = { name: field("name", 100), email: field("email", 200), slot: field("slot", 100) };
   if (!row.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email) || !SLOTS.includes(row.slot)) {
     return page(400, "Please go back and fill in your name, your email, and a time slot.");
   }
@@ -34,7 +34,14 @@ export const onRequestPost = async ({ request, env }: Context) => {
     const res = await fetch(env.SHEET_URL!, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...row, spots: SPOTS_PER_SLOT }),
+      // `date` and `site` are for the confirmation email the script sends,
+      // so the email never names a date of its own.
+      body: JSON.stringify({
+        ...row,
+        spots: SPOTS_PER_SLOT,
+        date: DATE,
+        site: new URL(request.url).origin,
+      }),
     });
     // Apps Script answers 200 even when the script fails (with an HTML error
     // page), so only its own "ok" counts as saved.
@@ -47,7 +54,9 @@ export const onRequestPost = async ({ request, env }: Context) => {
     console.error("[trashathon-signup]", error);
     return page(502, "Sorry, your signup didn't go through. Please try again in a minute.");
   }
-  return goTo("/trashathon/thanks");
+  // The thank-you page shows the shift back to them. Only the slot goes in
+  // the address: names and emails stay out of browser history and logs.
+  return goTo(`/trashathon/thank-you?slot=${encodeURIComponent(row.slot)}`);
 };
 
 /** A bare page for the two ways this can fail. */

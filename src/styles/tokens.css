@@ -25,8 +25,8 @@
   --accent: #63eea4;
   --select: #eeb408;
   --btn-light: var(--text);
-  /* The two halves of the Trashathon signup (/trashathon/signup): the map's
-     fills and the underline under each time slot. Muted on purpose — they tell
+  /* The two halves of the Trashathon signup (/trashathon/signup): each cart's
+     route and dots on the map, and the underline under each corner. Muted on purpose — they tell
      the halves apart, they are not a second brand colour. Non-text only, so
      gated at 3:1 on --bg. */
   --half-north: #d9b38c;
