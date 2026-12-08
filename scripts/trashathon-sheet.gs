@@ -26,6 +26,11 @@
 //      Variables and secrets → add a Secret named SHEET_URL with that URL, for
 //      BOTH Production and Preview. Then redeploy (or push any commit).
 //
+// If column E says "not emailed: …", the rest of it is Google's reason. Most
+// often the script lacks permission to send email: pick testEmail in the
+// toolbar's function menu, click Run, and allow what Google asks. (Running
+// doPost from the editor always fails: it needs a signup from the website.)
+//
 // After editing this script, Deploy → Manage deployments → pencil (edit) →
 // Version: "New version" → Deploy. That keeps the same URL; a *new*
 // deployment gets a new URL, and SHEET_URL must then be updated to match.
@@ -40,15 +45,20 @@ function doPost(e) {
     if (counts(sheet)[signup.slot] >= signup.spots) return reply("full");
     // A cell starting with = + - or @ would be read as a formula. Quote it.
     const text = (value) => (/^[=+\-@]/.test(value) ? "'" + value : value);
-    const emailed = confirm(signup) ? "emailed" : "not emailed";
-    sheet.appendRow([new Date(), text(signup.name), text(signup.email), signup.slot, emailed]);
+    sheet.appendRow([
+      new Date(),
+      text(signup.name),
+      text(signup.email),
+      signup.slot,
+      confirm(signup),
+    ]);
     return reply("ok");
   } finally {
     lock.releaseLock();
   }
 }
 
-/** Emails the volunteer what they signed up for. True if it went out. */
+/** Emails the volunteer what they signed up for. Says whether it went out, and if not, why. */
 function confirm(signup) {
   try {
     MailApp.sendEmail({
@@ -70,11 +80,28 @@ function confirm(signup) {
         "Community Cleanup PLG",
       ].join("\n"),
     });
-    return true;
+    return "emailed";
   } catch (error) {
     console.error(error);
-    return false;
+    return "not emailed: " + error.message;
   }
+}
+
+/** Run from the editor: emails you a sample confirmation, or logs why it can't. */
+function testEmail() {
+  const me = Session.getEffectiveUser().getEmail();
+  console.log(
+    confirm({
+      name: "Test",
+      email: me,
+      slot: "North PLG, Empire Blvd & Rogers Ave, 9am–10am",
+      date: "Saturday, April 24, 2027",
+      site: "https://plgcleanup.org",
+    }) +
+      " (to " +
+      me +
+      ")",
+  );
 }
 
 function doGet() {

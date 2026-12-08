@@ -52,6 +52,10 @@ const groups = [...new Set(shifts.map(({ shift }) => shift.time))]
       <div hidden>
         <label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label>
       </div>
+      <p class="scroll-hint">
+        <span aria-hidden="true">↓</span> Don't forget to click the sign up button at the bottom of
+        this page :)
+      </p>
       <TrashathonMap mode="pick" />
       <button type="submit" class="cta-primary">Sign up</button>
     </form>
@@ -158,6 +162,11 @@ const groups = [...new Set(shifts.map(({ shift }) => shift.time))]
     text-decoration-thickness: 3px;
   }
 
+  /* The nudge above the map, dim like the map's caption: the button sits
+     below a tall map, out of sight on most screens. */
+  .scroll-hint {
+    color: var(--text-muted);
+  }
   button {
     width: 100%;
     border: 0;
