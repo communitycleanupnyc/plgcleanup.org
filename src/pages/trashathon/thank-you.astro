@@ -1,29 +1,26 @@
 ---
 // Where functions/api/trashathon-signup.ts sends someone once their signup is
-// in the team's sheet, with their shift in the address (?slot=North PLG, 10am).
+// in the team's sheet, with their shift in the address (?slot=9am–10am at …).
 // Every shift's block is built here, hidden; the script below shows theirs,
 // with its calendar buttons (src/lib/trashathon-calendar.ts). Without the
 // script, or the address, the page still says thanks and gives the date.
 import Base from "../../layouts/Base.astro";
 import Button from "../../components/Button.astro";
 import TrashathonMap from "../../components/TrashathonMap.astro";
-import { DATE, timeRange } from "../../data/trashathon";
+import { DATE } from "../../data/trashathon";
 import { SHIFTS } from "../../lib/trashathon-calendar";
 ---
 
 <Base
-  title="You're signed up"
-  description="Thanks for signing up for the Trashathon in Prospect Lefferts Gardens. See you there!"
+  title="You're signed up!"
+  description="Thanks for signing up for the Trashathon in Prospect Lefferts Gardens. We can't wait to see you there!"
   navMode="static"
 >
   <div class="thanks-page">
     <h1>You're signed up!</h1>
-    <p class="thanks-generic">Thanks for joining the Trashathon on {DATE}.</p>
+    <p class="thanks-generic">Thank you for joining the Trashathon on {DATE}.</p>
     {SHIFTS.map((shift) => <div class="thanks-shift" data-slot={shift.slot} hidden>
-      <p>
-        Your shift: <strong>{timeRange(shift.time)} at {shift.corner}</strong> ({shift.half}) on
-        {DATE}. We've emailed you a copy.
-      </p>
+      <p>Your shift: <strong>{shift.slot}</strong> on {DATE}. We've emailed you a copy.</p>
       <div class="thanks-calendar">
         <Button href={shift.googleUrl} variant="small" target="_blank" rel="noopener noreferrer"
           >Add to Google Calendar</Button

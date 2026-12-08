@@ -72,9 +72,10 @@ export const timeRange = (time: string) => {
   return `${time}–${end % 12 || 12}${end < 12 ? "am" : "pm"}`;
 };
 
-/** What a radio button submits, e.g. "North PLG, Empire Blvd & Rogers Ave, 9am–10am" — readable as-is in the sheet. */
-export const slotValue = (half: Half, shift: Shift) =>
-  `${half.name}, ${shift.corner}, ${timeRange(shift.time)}`;
+/** What a radio button submits, e.g. "9am–10am at Empire Blvd & Rogers Ave": what
+ * the sheet and the confirmation email show, as-is. Every corner is unique, so
+ * the half's name isn't needed to tell two shifts apart. */
+export const slotValue = (shift: Shift) => `${timeRange(shift.time)} at ${shift.corner}`;
 
 /**
  * How many people each shift takes. Once the sheet holds this many rows for a
@@ -84,5 +85,5 @@ export const slotValue = (half: Half, shift: Shift) =>
 export const SPOTS_PER_SLOT = 2;
 
 export const SLOTS: string[] = HALVES.flatMap((half) =>
-  half.shifts.map((shift) => slotValue(half, shift)),
+  half.shifts.map((shift) => slotValue(shift)),
 );

@@ -1,4 +1,4 @@
-// GET /api/trashathon-slots → {"full": ["North half, 10am", …]}: the time
+// GET /api/trashathon-slots → {"full": ["9am–10am at Empire Blvd & Rogers Ave", …]}: the time
 // slots that already have SPOTS_PER_SLOT signups in the team's sheet. The
 // signup form (src/pages/trashathon/signup.astro) asks on load and greys those
 // out. Only a convenience: the sheet's own script refuses a signup for a full

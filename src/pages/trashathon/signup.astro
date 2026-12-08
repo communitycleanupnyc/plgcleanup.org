@@ -41,7 +41,7 @@ const groups = [...new Set(shifts.map(({ shift }) => shift.time))]
         {groups.map((group) => <fieldset class="time">
           <legend>{group.label}</legend>
           {group.shifts.map(({ half, shift }) => <label class:list={["slot", `half--${half.id}`]}>
-            <input type="radio" name="slot" value={slotValue(half, shift)} required />
+            <input type="radio" name="slot" value={slotValue(shift)} required />
             <span>{shift.corner}</span>
           </label>)}
         </fieldset>)}
@@ -78,6 +78,27 @@ const groups = [...new Set(shifts.map(({ shift }) => shift.time))]
       document.dispatchEvent(new Event("trashathon:full"));
     })
     .catch(() => {});
+
+  // Once the form is sent, the button greys out and says so: the sheet can take
+  // a few seconds, and a second click would sign the person up twice. The
+  // submit event only fires once the browser's own checks pass, so a missing
+  // field still leaves the button live.
+  const form = document.querySelector<HTMLFormElement>('form[action="/api/trashathon-signup"]')!;
+  const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  form.addEventListener("submit", () => {
+    // Disabled on the next tick: disabling it now would drop it from the
+    // submission some browsers are still assembling.
+    setTimeout(() => {
+      button.disabled = true;
+      button.textContent = "Signing you up…";
+    });
+  });
+  // Coming Back to this page (e.g. from an error) restores it from memory as
+  // it was; make the button usable again.
+  addEventListener("pageshow", () => {
+    button.disabled = false;
+    button.textContent = "Sign up";
+  });
 </script>
 
 <style>
@@ -171,5 +192,9 @@ const groups = [...new Set(shifts.map(({ shift }) => shift.time))]
     width: 100%;
     border: 0;
     cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.6;
+    cursor: progress;
   }
 </style>

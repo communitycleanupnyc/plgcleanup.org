@@ -3,7 +3,7 @@
 // file for Apple Calendar and Outlook (src/pages/trashathon/calendar/[slot].ics.ts).
 // Kept apart from src/data/trashathon.ts because the Cloudflare function
 // imports that file, and this one pulls in the schedule's build-time code.
-import { DAY, HALVES, SHIFT_HOURS, slotValue, timeRange } from "../data/trashathon";
+import { DAY, HALVES, SHIFT_HOURS, slotValue } from "../data/trashathon";
 import { easternDate } from "../data/schedule";
 import { prop, stamp, text } from "./calendar-feed";
 
@@ -13,13 +13,13 @@ const MAP_URL = new URL("/trashathon/signup", ORIGIN).href;
 export const SHIFTS = HALVES.flatMap((half) =>
   half.shifts.map((shift) => {
     const { corner, time } = shift;
-    const slot = slotValue(half, shift);
+    const slot = slotValue(shift);
     const start = easternDate(DAY, time, `Trashathon time "${time}"`);
     const end = new Date(start.getTime() + SHIFT_HOURS * 3_600_000);
-    const title = `PLG Trashathon: ${timeRange(time)} at ${corner}`;
+    const title = `PLG Trashathon: ${slot}`;
     const WHERE = `${corner}, Brooklyn, NY`;
-    const details = `Your Trashathon shift with Community Cleanup PLG, in ${half.name}. Map: ${MAP_URL}`;
-    // "North PLG, Nostrand Ave & Maple St, 10am" → "north-plg-nostrand-ave-maple-st-10am",
+    const details = `Your Trashathon shift with Community Cleanup PLG. Map: ${MAP_URL}`;
+    // "9am–10am at Empire Blvd & Rogers Ave" → "9am-10am-at-empire-blvd-rogers-ave",
     // the .ics file's name.
     const id = slot.toLowerCase().replace(/[^a-z0-9]+/g, "-");
     const googleUrl = `https://calendar.google.com/calendar/render?${new URLSearchParams({
@@ -51,7 +51,6 @@ export const SHIFTS = HALVES.flatMap((half) =>
     return {
       slot,
       id,
-      half: half.name,
       corner,
       time,
       googleUrl,

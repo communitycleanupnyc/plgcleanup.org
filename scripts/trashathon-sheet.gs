@@ -64,20 +64,26 @@ function confirm(signup) {
     MailApp.sendEmail({
       to: signup.email,
       name: "Community Cleanup PLG",
-      subject: "You're signed up for the PLG Trashathon",
+      subject: "You're signed up for the PLG Trashathon!",
       body: [
         "Hi " + signup.name + ",",
         "",
-        "You're signed up for the PLG Trashathon:",
+        "You're signed up for the PLG Trashathon for the following 1-hour volunteering shift:",
         "",
         "    " + signup.slot,
         "    " + signup.date,
         "",
-        "See both halves of the neighborhood on the map: " + signup.site + "/trashathon/signup",
+        "You'll receive a follow-up email with more details a few days before the event :)",
+        "",
+        "See all volunteering shifts in the neighborhood on the map: " +
+          signup.site +
+          "/trashathon/signup",
         "",
         "Questions? Reply to this email.",
         "",
-        "Community Cleanup PLG",
+        "Community Cleanup PLG Team",
+        "https://plgcleanup.org",
+        "https://www.instagram.com/communitycleanupplg",
       ].join("\n"),
     });
     return "emailed";
@@ -94,7 +100,7 @@ function testEmail() {
     confirm({
       name: "Test",
       email: me,
-      slot: "North PLG, Empire Blvd & Rogers Ave, 9am–10am",
+      slot: "9am–10am at Empire Blvd & Rogers Ave",
       date: "Saturday, April 24, 2027",
       site: "https://plgcleanup.org",
     }) +
@@ -109,7 +115,7 @@ function doGet() {
   return reply(JSON.stringify(counts(sheet)));
 }
 
-/** { "North PLG, 10am": 2, … } — how many rows each slot has. */
+/** { "9am–10am at Empire Blvd & Rogers Ave": 2, … } — how many rows each slot has. */
 function counts(sheet) {
   const tally = {};
   for (const row of sheet.getDataRange().getValues()) {
